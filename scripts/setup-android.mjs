@@ -16,6 +16,7 @@ const WEB_ASSETS = [
   'widget-template.json',
   'icon-192.png',
   'icon-512.png',
+  'icon-maskable-512.png',
 ];
 
 function copyWebAssets() {

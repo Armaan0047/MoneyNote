@@ -1325,7 +1325,7 @@ select:focus-visible {
   border-radius: var(--radius-sm);
 }
 
-.reminder-toggle-card strong {
+.reminder-toggle-card > div > strong {
   font-size: 0.9rem;
   display: block;
   margin-bottom: 2px;

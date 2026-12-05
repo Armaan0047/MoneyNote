@@ -1,4 +1,4 @@
-const CACHE_NAME = "budget-app-v3";
+const CACHE_NAME = "budget-app-v4";
 const WIDGET_DATA_CACHE = "moneynote-widget-data-v1";
 const WIDGET_DATA_KEY = "./widget-data.json";
 
@@ -10,7 +10,8 @@ const urlsToCache = [
   "./manifest.json",
   "./widget-template.json",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./icon-maskable-512.png"
 ];
 
 self.addEventListener("install", (event) => {
