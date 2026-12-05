@@ -1,0 +1,11 @@
+{
+  "appId": "com.armaan.moneynote",
+  "appName": "MoneyNote",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#E4DDD3"
+  }
+}

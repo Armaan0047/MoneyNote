@@ -1,0 +1,55 @@
+{
+  "name": "MoneyNote — Budget & Hisab",
+  "short_name": "MoneyNote",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#E4DDD3",
+  "theme_color": "#00A19B",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add Expense",
+      "short_name": "Add",
+      "description": "Quickly log a new expense",
+      "url": "./index.html?action=add",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Scan Paper Hisab",
+      "short_name": "Scan Hisab",
+      "description": "Capture paper hisab photo with camera",
+      "url": "./index.html?action=scan",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Budget Summary",
+      "short_name": "Charts",
+      "description": "View spending summary and charts",
+      "url": "./index.html?action=summary",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "widgets": [
+    {
+      "name": "MoneyNote Budget",
+      "short_name": "MoneyNote",
+      "tag": "moneynote-summary",
+      "description": "See your monthly budget, spent, and remaining balance with quick Add & Scan actions.",
+      "ms_ac_template": "widget-template.json",
+      "update": 21600,
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }],
+      "screenshots": [{ "src": "icon-512.png", "sizes": "512x512", "label": "MoneyNote Budget Summary Widget" }]
+    }
+  ]
+}

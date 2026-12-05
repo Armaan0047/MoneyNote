@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00A19B">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MoneyNote — Simple personal budget planner with instant camera paper hisab scanner." />
+  <title>MoneyNote — Simple Budget & Hisab Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js (lightweight analytics) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <!-- jsPDF for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js" defer></script>
+  <!-- Tesseract.js for free client-side paper hisab OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+</head>
+<body>
+
+  <div class="app-wrapper">
+
+    <!-- Compact Single-Row Header -->
+    <header class="app-header">
+      <div class="app-header__left">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">₹</span>
+          <div>
+            <h1>Money<span>Note</span></h1>
+          </div>
+        </div>
+        <div class="month-pill">
+          <input type="month" id="filter-month" aria-label="Filter by month" />
+          <button type="button" class="month-pill__clear" id="filter-clear" title="Show current/all months" aria-label="Clear month filter">All</button>
+        </div>
+      </div>
+      <div class="app-header__right">
+        <button type="button" class="btn-icon btn-bell" id="btn-reminders" title="Reminders &amp; Home Widget" aria-label="Reminders and home widget">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="bell-dot" id="bell-dot" hidden></span>
+        </button>
+        <button type="button" class="btn-icon" id="btn-settings" title="Scanner AI Settings" aria-label="Scanner settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button type="button" class="btn-install" id="btn-install" aria-label="Install MoneyNote" style="display: none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install
+        </button>
+      </div>
+    </header>
+
+    <!-- Compact Unified Budget Overview Card -->
+    <section class="budget-hero" aria-label="Monthly Budget Summary">
+      <div class="budget-hero__stats">
+        <div class="stat-item stat-item--budget">
+          <div class="stat-item__label">
+            Monthly Budget
+            <button type="button" class="btn-inline-edit" id="btn-toggle-budget" aria-label="Edit monthly budget" title="Edit budget">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Edit
+            </button>
+          </div>
+          <div class="stat-item__value" id="budget-display">₹0.00</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-item__label">Spent</div>
+          <div class="stat-item__value stat-item__value--spent" id="spent-display">₹0.00</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-item__label">Remaining</div>
+          <div class="stat-item__value stat-item__value--remaining" id="remaining-display">₹0.00</div>
+        </div>
+      </div>
+
+      <!-- Inline Budget Editor (hidden until clicked or when budget is 0) -->
+      <div class="budget-editor" id="budget-editor">
+        <input
+          type="number"
+          id="budget-input"
+          min="0"
+          step="100"
+          placeholder="Enter monthly budget (e.g. 25000)"
+          aria-label="Enter monthly budget"
+        />
+        <button type="button" class="btn-primary-sm" id="budget-set-btn">Save</button>
+        <button type="button" class="btn-ghost-sm" id="budget-cancel-btn">Cancel</button>
+      </div>
+
+      <!-- Integrated Progress Bar -->
+      <div class="progress-inline">
+        <div class="progress-bar__track">
+          <div class="progress-bar__fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-bar__labels">
+          <span class="progress-bar__pct" id="progress-pct">0%</span>
+          <span class="progress-bar__hint" id="progress-hint">Set a budget to track</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Quick Actions (Always 1-tap away, no scrolling) -->
+    <section class="quick-actions" aria-label="Quick Actions">
+      <button type="button" class="btn-action btn-action--primary" id="btn-open-add">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Expense
+      </button>
+      <button type="button" class="btn-action btn-action--camera" id="btn-open-scan">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Scan Paper Hisab
+      </button>
+    </section>
+
+    <!-- Simple 2-Tab Navigation (Replaces vertical stacking) -->
+    <div class="tabs-bar" role="tablist" aria-label="Dashboard sections">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="expenses" id="tab-btn-expenses">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Expenses
+        <span class="tab-badge" id="expense-count-badge">0</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="analytics" id="tab-btn-analytics">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        Summary &amp; Charts
+      </button>
+    </div>
+
+    <!-- TAB 1: Expenses List -->
+    <section class="section-card tab-panel active" id="panel-expenses" role="tabpanel" aria-labelledby="tab-btn-expenses">
+      <div class="expenses-toolbar">
+        <div class="search-filter">
+          <svg class="search-filter__icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" placeholder="Search note or category..." aria-label="Search expenses" />
+        </div>
+        <div class="download-group">
+          <button type="button" class="btn-download" id="btn-download-csv" aria-label="Download CSV report">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            CSV
+          </button>
+          <button type="button" class="btn-download btn-download--pdf" id="btn-download-pdf" aria-label="Download PDF report">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="expense-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Note</th>
+              <th>Amount</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="expense-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <p>No expenses yet. Tap <strong>Add Expense</strong> or <strong>Scan Paper Hisab</strong> above.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: Summary & Charts -->
+    <section class="section-card tab-panel" id="panel-analytics" role="tabpanel" aria-labelledby="tab-btn-analytics" hidden>
+      <!-- Concise 3-stat strip -->
+      <div class="mini-insights">
+        <div class="mini-insight">
+          <span class="mini-insight__label">Top Category</span>
+          <strong class="mini-insight__value" id="insight-top-cat">—</strong>
+        </div>
+        <div class="mini-insight">
+          <span class="mini-insight__label">Entries</span>
+          <strong class="mini-insight__value" id="insight-txn-count">0</strong>
+        </div>
+        <div class="mini-insight">
+          <span class="mini-insight__label">Avg / Entry</span>
+          <strong class="mini-insight__value" id="insight-avg">₹0.00</strong>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3 class="chart-box__title">By Category</h3>
+          <div class="chart-canvas-wrapper">
+            <canvas id="chart-pie"></canvas>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h3 class="chart-box__title">Daily Trend</h3>
+          <div class="chart-canvas-wrapper">
+            <canvas id="chart-bar"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="charts-empty" id="charts-empty" style="display:none;">
+        <p>Add some expenses to view category breakdown and daily trend.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL 1: Add / Edit Expense -->
+  <div class="modal-backdrop" id="expense-modal" hidden>
+    <div class="modal-dialog modal-dialog--sm" role="dialog" aria-modal="true" aria-labelledby="form-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="form-title">Add Expense</h2>
+        <button type="button" class="modal-close" id="btn-close-expense-modal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="expense-form" class="expense-form" autocomplete="off">
+        <div class="form-group">
+          <label for="input-amount">Amount (₹)</label>
+          <input
+            type="number"
+            id="input-amount"
+            min="0.01"
+            step="0.01"
+            placeholder="0.00"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="input-category">Category</label>
+          <select id="input-category" required>
+            <option value="" disabled selected>Select category</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="input-note">Note</label>
+          <input
+            type="text"
+            id="input-note"
+            placeholder="e.g. Sabzi, Auto, Chai..."
+            maxlength="120"
+          />
+        </div>
+        <div class="form-group">
+          <label for="input-date">Date</label>
+          <input type="date" id="input-date" required />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel-modal" id="btn-cancel">Cancel</button>
+          <button type="submit" class="btn-primary" id="btn-submit">Add Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Paper Hisab Camera Scanner + Review & Edit -->
+  <div class="modal-backdrop" id="scan-modal" hidden>
+    <div class="modal-dialog modal-dialog--lg" role="dialog" aria-modal="true" aria-labelledby="scan-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="scan-modal-title">Scan Paper Hisab</h2>
+          <p class="modal-subtitle" id="scan-modal-subtitle">Photo bhejo, app khud entries read karega</p>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-scan-modal" aria-label="Close scanner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Hidden file inputs: one triggers rear camera directly on mobile, one opens gallery/file -->
+      <input type="file" id="scan-camera-input" accept="image/*" capture="environment" hidden />
+      <input type="file" id="scan-file-input" accept="image/*" hidden />
+
+      <!-- Step A: Capture / Upload -->
+      <div class="scan-step" id="scan-step-capture">
+        <div class="scan-dropzone" id="scan-dropzone">
+          <div class="scan-dropzone__icon">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+          <h3>Photo of Paper Hisab or Bill</h3>
+          <p>Capture clearly in good light, or upload an image from gallery (supports Ctrl+V paste on desktop).</p>
+          <div class="scan-btn-row">
+            <button type="button" class="btn-action btn-action--primary" id="btn-take-photo">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Open Camera
+            </button>
+            <button type="button" class="btn-action btn-action--camera" id="btn-upload-photo">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Upload Image
+            </button>
+          </div>
+          <div class="scan-mode-hint" id="scan-mode-hint"></div>
+        </div>
+      </div>
+
+      <!-- Step B: Processing / Reading -->
+      <div class="scan-step" id="scan-step-loading" hidden>
+        <div class="scan-loading">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="scan-loading__title" id="scan-loading-text">Reading your hisab...</p>
+          <div class="scan-progress-track">
+            <div class="scan-progress-fill" id="scan-progress-fill"></div>
+          </div>
+          <span class="scan-loading__sub" id="scan-loading-sub">Detecting items and amounts</span>
+        </div>
+      </div>
+
+      <!-- Step C: Review & Edit Detected Entries -->
+      <div class="scan-step" id="scan-step-review" hidden>
+        <div class="review-top">
+          <div class="review-preview-box">
+            <img id="scan-preview-img" alt="Scanned paper hisab preview" />
+            <button type="button" class="btn-retake" id="btn-retake-photo">Change Photo</button>
+          </div>
+          <div class="review-budget-box">
+            <label class="review-budget-label">
+              <input type="checkbox" id="review-budget-check" />
+              <span>Also update Monthly Budget (optional)</span>
+            </label>
+            <div class="review-budget-input-wrap">
+              <span>₹</span>
+              <input type="number" id="review-budget-amount" min="0" step="100" placeholder="e.g. 25000" />
+            </div>
+            <p class="review-hint" id="review-status-msg">Review, edit, or uncheck entries before saving.</p>
+          </div>
+        </div>
+
+        <div class="review-list" id="review-list"></div>
+
+        <div class="review-toolbar">
+          <button type="button" class="btn-add-row" id="btn-add-review-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Missed Row
+          </button>
+          <details class="raw-ocr-details" id="raw-ocr-details">
+            <summary>View raw detected text</summary>
+            <pre id="raw-ocr-text"></pre>
+          </details>
+        </div>
+
+        <div class="review-footer">
+          <div class="review-total">
+            Selected: <strong id="review-selected-count">0</strong> entries · Total <strong id="review-selected-total">₹0.00</strong>
+          </div>
+          <div class="review-footer__actions">
+            <button type="button" class="btn-cancel-modal" id="btn-cancel-review">Cancel</button>
+            <button type="button" class="btn-primary" id="btn-confirm-scan">Save Entries</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Optional AI OCR Settings -->
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <div class="modal-dialog modal-dialog--sm" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settings-title">Hisab Scanner Mode</h2>
+        <button type="button" class="modal-close" id="btn-close-settings-modal" aria-label="Close settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <p class="settings-desc">
+          Built-in <strong>Offline OCR</strong> works automatically without any key for printed bills &amp; clear handwriting.
+        </p>
+        <p class="settings-desc">
+          For messy handwritten notebook hisab (Hindi/Hinglish), you can optionally add a free <strong>Gemini API Key</strong> from Google AI Studio (stored only on your device).
+        </p>
+        <div class="form-group">
+          <label for="input-gemini-key">Gemini API Key (Optional)</label>
+          <input type="password" id="input-gemini-key" placeholder="AIza... (leave empty for free built-in OCR)" autocomplete="off" />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel-modal" id="btn-clear-gemini-key">Clear Key</button>
+          <button type="button" class="btn-primary" id="btn-save-gemini-key">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Reminders & Home Screen Widget -->
+  <div class="modal-backdrop" id="reminders-modal" hidden>
+    <div class="modal-dialog modal-dialog--sm" role="dialog" aria-modal="true" aria-labelledby="reminders-title">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="reminders-title">Reminders &amp; Widget</h2>
+          <p class="modal-subtitle">10 PM Daily Hisab Card · 6-Hr Alerts · Home Screen</p>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-reminders-modal" aria-label="Close reminders">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="reminders-body">
+        <!-- Enable/Disable Switch -->
+        <div class="reminder-toggle-card">
+          <div>
+            <strong>Smart Expense Reminders</strong>
+            <p class="reminder-sub">Pop-up card daily at <strong>10:00 PM</strong> + normal alert every <strong>6 hours</strong>.</p>
+          </div>
+          <label class="switch" aria-label="Enable reminders">
+            <input type="checkbox" id="toggle-reminders" />
+            <span class="switch__slider"></span>
+          </label>
+        </div>
+
+        <div class="reminder-perm-row">
+          <span class="reminder-perm-text" id="reminder-perm-status">Notification status: checking...</span>
+          <button type="button" class="btn-ghost-sm" id="btn-enable-os-notif">Allow Alerts</button>
+        </div>
+
+        <div class="reminder-test-row">
+          <button type="button" class="btn-test-pill" id="btn-test-nightly">Preview 10 PM Card</button>
+          <button type="button" class="btn-test-pill" id="btn-test-6hr">Test 6-Hr Reminder</button>
+        </div>
+
+        <!-- Home Screen Widget Toggle & Pin -->
+        <div class="reminder-toggle-card">
+          <div>
+            <strong>Home Screen Resizable Widget</strong>
+            <p class="reminder-sub" id="widget-mode-desc">Show live Remaining, Spent &amp; +Add on your Android Home Screen.</p>
+          </div>
+          <label class="switch" aria-label="Toggle home screen widget">
+            <input type="checkbox" id="toggle-widget-pin" />
+            <span class="switch__slider"></span>
+          </label>
+        </div>
+
+        <div class="widget-info-card">
+          <div class="widget-info-card__head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <strong>Home Screen Widget Setup</strong>
+          </div>
+          <p class="widget-status-text" id="widget-status-text">Checking platform...</p>
+          <button type="button" class="btn-primary btn-install-inline" id="btn-pin-widget">Add Widget to Home Screen</button>
+          <button type="button" class="btn-primary btn-install-inline" id="btn-install-from-modal" style="display: none;">Install MoneyNote Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rich Pop-up Notification Card (Amazon / Flipkart Style) -->
+  <aside class="promo-card" id="promo-reminder-card" role="dialog" aria-label="Expense reminder" hidden>
+    <div class="promo-card__badge-row">
+      <span class="promo-card__badge" id="promo-badge">10:00 PM · DAILY CHECK-IN</span>
+      <button type="button" class="promo-card__close" id="promo-close" aria-label="Dismiss reminder">&times;</button>
+    </div>
+    <div class="promo-card__content">
+      <div class="promo-card__icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <div>
+        <h3 class="promo-card__title" id="promo-title">Aaj ka hisab likha kya?</h3>
+        <p class="promo-card__desc" id="promo-desc">Raat ke 10 baj gaye — aaj ke kharche 30 sec me add ya scan kar lo.</p>
+      </div>
+    </div>
+    <div class="promo-card__stats" id="promo-stats">
+      <div><span>Today Spent</span><strong id="promo-today-spent">₹0.00</strong></div>
+      <div><span>Budget Left</span><strong id="promo-month-left">₹0.00</strong></div>
+    </div>
+    <div class="promo-card__actions">
+      <button type="button" class="promo-btn promo-btn--primary" id="promo-btn-add">+ Add Expense</button>
+      <button type="button" class="promo-btn promo-btn--secondary" id="promo-btn-scan">Scan Hisab</button>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

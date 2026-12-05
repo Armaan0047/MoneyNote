@@ -1,0 +1,16 @@
+{
+  "name": "moneynote-app",
+  "version": "2.0.0",
+  "description": "MoneyNote Budget & Paper Hisab Tracker (Web + Android App with Home Widget & Alarms)",
+  "scripts": {
+    "www:copy": "node scripts/setup-android.mjs --copy-only",
+    "android:prepare": "node scripts/setup-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
